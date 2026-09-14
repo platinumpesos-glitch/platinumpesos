@@ -22,25 +22,32 @@ ENTER STORE
 ======================================================*/
 
 if (enterStore) {
+    enterStore.addEventListener("click", function () {
 
-    enterStore.addEventListener("click", () => {
+        if (videoGate) {
+            videoGate.style.display = "none";
+            videoGate.classList.remove("hide");
+        }
 
-        videoGate.classList.add("hide");
+        if (website) {
+            website.style.display = "block";
+            website.style.visibility = "visible";
+            website.style.opacity = "1";
+        }
 
         body.classList.remove("no-scroll");
 
-        setTimeout(() => {
+        const introVideo = document.getElementById("introVideo");
 
-            if (website) {
+        if (introVideo) {
+            introVideo.pause();
+        }
 
-                website.style.display = "block";
-
-            }
-
-        }, 400);
-
+        window.scrollTo({
+            top: 0,
+            behavior: "instant"
+        });
     });
-
 }
 
 /*======================================================
