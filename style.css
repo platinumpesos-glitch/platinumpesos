@@ -2940,3 +2940,168 @@ position:relative;
 /*==============================
 END
 ==============================*/
+/*======================================================
+PLATINUMPESOS®
+V4 — JAVASCRIPT COMPATIBILITY & FINAL FIXES
+======================================================*/
+
+/* MAIN WEBSITE VISIBILITY */
+
+#website {
+    display: none;
+    min-height: 100vh;
+}
+
+#website[style*="display: block"],
+#website[style*="display:block"] {
+    display: block !important;
+}
+
+/* INTRO VIDEO TRANSITION */
+
+#videoGate {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+#videoGate.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* PREVENT BACKGROUND SCROLL WHEN CART IS OPEN */
+
+body.no-scroll {
+    overflow: hidden;
+}
+
+/* CART DRAWER */
+
+.cart-drawer {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.cart-drawer.open {
+    right: 0;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+/* CART NOTIFICATIONS */
+
+.pp-notification {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translate(-50%, 20px);
+    background: #fff;
+    color: #000;
+    padding: 16px 26px;
+    border-radius: 50px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-align: center;
+    z-index: 1000000;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: .35s ease;
+    max-width: calc(100% - 30px);
+}
+
+.pp-notification.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+/* SCROLL TO TOP BUTTON */
+
+.scroll-top {
+    position: fixed;
+    right: 30px;
+    bottom: 30px;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 50%;
+    background: #fff;
+    color: #000;
+    font-size: 20px;
+    z-index: 900;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(15px);
+    transition: .35s ease;
+}
+
+.scroll-top.show {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+.scroll-top:hover {
+    background: #111;
+    color: #fff;
+    border-color: #fff;
+    transform: translateY(-4px);
+}
+
+/* SIZE SELECTION */
+
+.size-btn.active-size,
+.size-btn.selected {
+    background: #fff;
+    color: #000;
+    border-color: #fff;
+}
+
+/* EMPTY CART */
+
+.empty-cart {
+    min-height: 220px;
+}
+
+/* MOBILE COMPATIBILITY */
+
+@media (max-width: 600px) {
+    .pp-notification {
+        bottom: 20px;
+        font-size: 12px;
+        padding: 14px 20px;
+    }
+
+    .scroll-top {
+        right: 18px;
+        bottom: 18px;
+        width: 44px;
+        height: 44px;
+    }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/*======================================================
+END — PLATINUMPESOS® V4
+======================================================*/
