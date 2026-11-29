@@ -1,1384 +1,662 @@
-/*======================================================
-PLATINUMPESOS®
-SCRIPT A1
-======================================================*/
 
-/*======================================================
-GLOBAL VARIABLES
-======================================================*/
-
-const body = document.body;
-
-const website = document.getElementById("website");
-
-const videoGate = document.getElementById("videoGate");
-
-const enterStore = document.getElementById("enterStore");
-
-const header = document.querySelector(".header");
-
-/*======================================================
-ENTER STORE
-======================================================*/
-
-if (enterStore) {
-    enterStore.addEventListener("click", function () {
-
-        if (videoGate) {
-            videoGate.style.display = "none";
-            videoGate.classList.remove("hide");
-        }
-
-        if (website) {
-            website.style.display = "block";
-            website.style.visibility = "visible";
-            website.style.opacity = "1";
-        }
-
-        body.classList.remove("no-scroll");
-
-        const introVideo = document.getElementById("introVideo");
-
-        if (introVideo) {
-            introVideo.pause();
-        }
-
-        window.scrollTo({
-            top: 0,
-            behavior: "instant"
-        });
-    });
-}
-
-/*======================================================
-INITIAL STATE
-======================================================*/
-
-window.addEventListener("load", () => {
-
-    if (website) {
-
-        website.style.display = "none";
-
-    }
-
-});
-
-/*======================================================
-HEADER SCROLL EFFECT
-======================================================*/
-
-window.addEventListener("scroll", () => {
-
-    if (!header) return;
-
-    if (window.scrollY > 50) {
-
-        header.classList.add("scrolled");
-
-    } else {
-
-        header.classList.remove("scrolled");
-
-    }
-
-});
-
-/*======================================================
-SCROLL REVEAL
-======================================================*/
-
-const revealElements = document.querySelectorAll(
-
-    ".product-card, .collection-header, .info-box, .newsletter, .footer-grid"
-
-);
-
-const revealObserver = new IntersectionObserver(
-
-    (entries) => {
-
-        entries.forEach((entry) => {
-
-            if (entry.isIntersecting) {
-
-                entry.target.classList.add("show");
-
-            }
-
-        });
-
-    },
-
-    {
-
-        threshold: 0.15
-
-    }
-
-);
-
-revealElements.forEach((element) => {
-
-    element.classList.add("fade-in");
-
-    revealObserver.observe(element);
-
-});
-
-/*======================================================
-SMOOTH COLLECTION LINKS
-======================================================*/
-
-document.querySelectorAll('a[href^="#"]').forEach((link) => {
-
-    link.addEventListener("click", function (e) {
-
-        const targetId = this.getAttribute("href");
-
-        const target = document.querySelector(targetId);
-
-        if (!target) return;
-
-        e.preventDefault();
-
-        target.scrollIntoView({
-
-            behavior: "smooth",
-
-            block: "start"
-
-        });
-
-    });
-
-});
-
-/*======================================================
-PREVENT EMPTY BUTTON LINKS
-======================================================*/
-
-document.querySelectorAll("button").forEach((button) => {
-
-    button.addEventListener("click", () => {
-
-        button.blur();
-
-    });
-
-});/*======================================================
-PLATINUMPESOS®
-SCRIPT A2
-PRODUCT IMAGE SLIDER
-======================================================*/
-
-document.querySelectorAll(".product-card").forEach((card) => {
-
-    const images = card.querySelectorAll(".product-image");
-
-    const dots = card.querySelectorAll(".slider-dot");
-
-    if (images.length <= 1 || dots.length <= 1) return;
-
-    dots.forEach((dot, index) => {
-
-        dot.addEventListener("click", () => {
-
-            images.forEach((image) => {
-
-                image.classList.remove("active");
-
-            });
-
-            dots.forEach((button) => {
-
-                button.classList.remove("active");
-
-            });
-
-            images[index].classList.add("active");
-
-            dot.classList.add("active");
-
-        });
-
-    });
-
-});
-
-/*======================================================
-KEYBOARD SUPPORT
-======================================================*/
-
-document.querySelectorAll(".slider-dot").forEach((dot) => {
-
-    dot.addEventListener("keydown", (event) => {
-
-        if (event.key === "Enter" || event.key === " ") {
-
-            event.preventDefault();
-
-            dot.click();
-
-        }
-
-    });
-
-});
-
-/*======================================================
-OPTIONAL HOVER PREVIEW (DESKTOP)
-======================================================*/
-
-document.querySelectorAll(".product-card").forEach((card) => {
-
-    const images = card.querySelectorAll(".product-image");
-
-    const dots = card.querySelectorAll(".slider-dot");
-
-    if (images.length !== 2) return;
-
-    card.addEventListener("mouseenter", () => {
-
-        if (window.innerWidth <= 992) return;
-
-        images[0].classList.remove("active");
-
-        images[1].classList.add("active");
-
-        dots[0].classList.remove("active");
-
-        dots[1].classList.add("active");
-
-    });
-
-    card.addEventListener("mouseleave", () => {
-
-        if (window.innerWidth <= 992) return;
-
-        images[1].classList.remove("active");
-
-        images[0].classList.add("active");
-
-        dots[1].classList.remove("active");
-
-        dots[0].classList.add("active");
-
-    });
-
-});/*======================================================
-PLATINUMPESOS®
-SCRIPT A3
-SIZE SELECTION
-======================================================*/
-
-const selectedSizes = {};
-
-/*======================================================
-SIZE BUTTONS
-======================================================*/
-
-document.querySelectorAll(".product-card").forEach((card) => {
-
-    const productName =
-        card.querySelector(".cart-btn")?.dataset.name;
-
-    const sizeButtons =
-        card.querySelectorAll(".size-btn");
-
-    if (!productName || sizeButtons.length === 0) return;
-
-    /* Default selected size */
-
-    const defaultButton = card.querySelector(".active-size");
-
-    if (defaultButton) {
-
-        selectedSizes[productName] =
-            defaultButton.textContent.trim();
-
-    }
-
-    sizeButtons.forEach((button) => {
-
-        button.addEventListener("click", () => {
-
-            /* Remove previous selection */
-
-            sizeButtons.forEach((btn) => {
-
-                btn.classList.remove("active-size");
-
-            });
-
-            /* Select new size */
-
-            button.classList.add("active-size");
-
-            selectedSizes[productName] =
-                button.textContent.trim();
-
-        });
-
-    });
-
-});
-
-/*======================================================
-GET SELECTED SIZE
-======================================================*/
-
-function getSelectedSize(productName){
-
-    if(selectedSizes[productName]){
-
-        return selectedSizes[productName];
-
-    }
-
-    return "M";
-
-}
-
-/*======================================================
-OPTIONAL SIZE WARNING
-======================================================*/
-
-function ensureSizeSelected(productName){
-
-    return !!selectedSizes[productName];
-
-}
-
-/*======================================================
-SIZE BUTTON ACCESSIBILITY
-======================================================*/
-
-document.querySelectorAll(".size-btn").forEach((button)=>{
-
-    button.setAttribute("type","button");
-
-    button.addEventListener("keydown",(event)=>{
-
-        if(event.key==="Enter" || event.key===" "){
-
-            event.preventDefault();
-
-            button.click();
-
-        }
-
-    });
-
-});
-
-/*======================================================
-DEBUG (REMOVE LATER IF DESIRED)
-======================================================*/
-
-// console.log(selectedSizes);/*======================================================
-PLATINUMPESOS®
-SCRIPT A4
-SHOPPING CART CORE
-======================================================*/
-
-let cart = [];
-
-/*======================================================
-ELEMENTS
-======================================================*/
-
-const cartDrawer = document.querySelector(".cart-drawer");
-
-const cartBody = document.querySelector(".cart-body");
-
-const cartCount = document.getElementById("cartCount");
-
-const openCartBtn = document.getElementById("openCart");
-
-const closeCartBtn = document.querySelector(".close-cart");
-
-/*======================================================
-OPEN / CLOSE CART
-======================================================*/
-
-if(openCartBtn){
-
-    openCartBtn.addEventListener("click",()=>{
-
-        cartDrawer.classList.add("open");
-
-        document.body.classList.add("no-scroll");
-
-    });
-
-}
-
-if(closeCartBtn){
-
-    closeCartBtn.addEventListener("click",()=>{
-
-        cartDrawer.classList.remove("open");
-
-        document.body.classList.remove("no-scroll");
-
-    });
-
-}
-
-/*======================================================
-UPDATE CART COUNT
-======================================================*/
-
-function updateCartCount(){
-
-    if(!cartCount) return;
-
-    let total = 0;
-
-    cart.forEach(item=>{
-
-        total += item.quantity;
-
-    });
-
-    cartCount.textContent = total;
-
-}
-
-/*======================================================
-ADD TO CART
-======================================================*/
-
-document.querySelectorAll(".cart-btn").forEach(button=>{
-
-    button.addEventListener("click",()=>{
-
-        const name = button.dataset.name;
-
-        const price = Number(button.dataset.price);
-
-        const size = getSelectedSize(name);
-
-        const existing = cart.find(item=>
-
-            item.name===name && item.size===size
-
-        );
-
-        if(existing){
-
-            existing.quantity++;
-
-        }else{
-
-            cart.push({
-
-                name:name,
-
-                price:price,
-
-                size:size,
-
-                quantity:1
-
-            });
-
-        }
-
-        updateCartCount();
-
-        renderCart();
-
-        if(cartDrawer){
-
-            cartDrawer.classList.add("open");
-
-        }
-
-    });
-
-});
-
-/*======================================================
-RENDER CART
-======================================================*/
-
-function renderCart(){
-
-    if(!cartBody) return;
-
-    if(cart.length===0){
-
-        cartBody.innerHTML=`
-
-            <div class="empty-cart">
-
-                <p>Your cart is empty.</p>
-
-            </div>
-
-        `;
-
-        return;
-
-    }
-
-    cartBody.innerHTML="";
-
-    cart.forEach((item,index)=>{
-
-        cartBody.innerHTML += `
-
-        <div class="cart-item">
-
-            <div class="cart-item-info">
-
-                <h4>${item.name}</h4>
-
-                <div class="cart-item-price">
-
-                    Size: ${item.size}
-
-                </div>
-
-                <div class="cart-item-price">
-
-                    P${item.price}
-
-                </div>
-
-            </div>
-
-            <div>
-
-                <strong>x${item.quantity}</strong>
-
-            </div>
-
-        </div>
-
-        `;
-
-    });
-
-}/*======================================================
-PLATINUMPESOS®
-SCRIPT A5
-CART MANAGEMENT
-======================================================*/
-
-/*======================================================
-CART TOTAL
-======================================================*/
-
-const cartTotal = document.getElementById("cartTotal");
-
-/*======================================================
-SAVE CART
-======================================================*/
-
-function saveCart(){
-
-    localStorage.setItem(
-
-        "pp_cart",
-
-        JSON.stringify(cart)
-
-    );
-
-}
-
-/*======================================================
-LOAD CART
-======================================================*/
-
-function loadCart(){
-
-    const saved = localStorage.getItem("pp_cart");
-
-    if(saved){
-
-        cart = JSON.parse(saved);
-
-    }
-
-    updateCartCount();
-
-    renderCart();
-
-}
-
-loadCart();
-
-/*======================================================
-CALCULATE TOTAL
-======================================================*/
-
-function calculateTotal(){
-
-    let total = 0;
-
-    cart.forEach(item=>{
-
-        total += item.price * item.quantity;
-
-    });
-
-    if(cartTotal){
-
-        cartTotal.textContent = `P${total}`;
-
-    }
-
-}
-
-/*======================================================
-NEW CART RENDER
-======================================================*/
-
-function renderCart(){
-
-    if(!cartBody) return;
-
-    if(cart.length===0){
-
-        cartBody.innerHTML=`
-
-        <div class="empty-cart">
-
-            <p>Your cart is empty.</p>
-
-        </div>
-
-        `;
-
-        calculateTotal();
-
-        saveCart();
-
-        return;
-
-    }
-
-    cartBody.innerHTML="";
-
-    cart.forEach((item,index)=>{
-
-        cartBody.innerHTML+=`
-
-<div class="cart-item">
-
-<div class="cart-item-info">
-
-<h4>${item.name}</h4>
-
-<div class="cart-item-price">
-
-Size: ${item.size}
-
-</div>
-
-<div class="cart-item-price">
-
-P${item.price}
-
-</div>
-
-</div>
-
-<div class="quantity-controls">
-
-<button
-
-class="quantity-btn minus-btn"
-
-data-index="${index}">
-
-−
-
-</button>
-
-<span class="quantity-value">
-
-${item.quantity}
-
-</span>
-
-<button
-
-class="quantity-btn plus-btn"
-
-data-index="${index}">
-
-+
-
-</button>
-
-</div>
-
-<button
-
-class="remove-item"
-
-data-index="${index}">
-
-REMOVE
-
-</button>
-
-</div>
-
-`;
-
-    });
-
-    attachCartEvents();
-
-    calculateTotal();
-
-    updateCartCount();
-
-    saveCart();
-
-}
-
-/*======================================================
-PLUS / MINUS / REMOVE
-======================================================*/
-
-function attachCartEvents(){
-
-document.querySelectorAll(".plus-btn")
-
-.forEach(button=>{
-
-button.onclick=()=>{
-
-const index=button.dataset.index;
-
-cart[index].quantity++;
-
-renderCart();
-
-};
-
-});
-
-document.querySelectorAll(".minus-btn")
-
-.forEach(button=>{
-
-button.onclick=()=>{
-
-const index=button.dataset.index;
-
-cart[index].quantity--;
-
-if(cart[index].quantity<=0){
-
-cart.splice(index,1);
-
-}
-
-renderCart();
-
-};
-
-});
-
-document.querySelectorAll(".remove-item")
-
-.forEach(button=>{
-
-button.onclick=()=>{
-
-const index=button.dataset.index;
-
-cart.splice(index,1);
-
-renderCart();
-
-};
-
-});
-
-}
-
-/*======================================================
-INITIAL UPDATE
-======================================================*/
-
-calculateTotal();
-
-updateCartCount();/*======================================================
-PLATINUMPESOS®
-SCRIPT A6
-WHATSAPP CHECKOUT
-======================================================*/
-
-const checkoutButton = document.querySelector(".checkout-btn");
-
-function buildWhatsAppMessage(){
-
-    if(cart.length===0){
-
-        return null;
-
-    }
-
-    let total = 0;
-
-    let message = "🛒 *PLATINUMPESOS ORDER*%0A%0A";
-
-    cart.forEach((item,index)=>{
-
-        const itemTotal = item.price * item.quantity;
-
-        total += itemTotal;
-
-        message +=
-
-`${index+1}. ${item.name}%0A` +
-
-`Size: ${item.size}%0A` +
-
-`Quantity: ${item.quantity}%0A` +
-
-`Price: P${item.price}%0A` +
-
-`Subtotal: P${itemTotal}%0A%0A`;
-
-    });
-
-    message +=
-
-`------------------------%0A` +
-
-`TOTAL: P${total}%0A%0A` +
-
-`Thank you for shopping with PLATINUMPESOS®.`;
-
-    return message;
-
-}
-
-/*======================================================
-WHATSAPP CHECKOUT
-======================================================*/
-
-if(checkoutButton){
-
-    checkoutButton.addEventListener("click",()=>{
-
-        if(cart.length===0){
-
-            alert("Your cart is empty.");
-
-            return;
-
-        }
-
-        const message = buildWhatsAppMessage();
-
-        const phone = "267XXXXXXXX"; // <-- Replace with your number
-
-        const url =
-
-`https://wa.me/${phone}?text=${message}`;
-
-        window.open(url,"_blank");
-
-    });
-
-}
-
-/*======================================================
-ESC KEY CLOSES CART
-======================================================*/
-
-document.addEventListener("keydown",(event)=>{
-
-    if(event.key==="Escape"){
-
-        if(cartDrawer){
-
-            cartDrawer.classList.remove("open");
-
-        }
-
-        document.body.classList.remove("no-scroll");
-
-    }
-
-});
-
-/*======================================================
-CLICK OUTSIDE TO CLOSE CART
-======================================================*/
-
-document.addEventListener("click",(event)=>{
-
-    if(!cartDrawer) return;
-
-    if(!cartDrawer.classList.contains("open")) return;
-
-    const clickedCart = cartDrawer.contains(event.target);
-
-    const clickedOpenButton =
-
-        openCartBtn && openCartBtn.contains(event.target);
-
-    if(!clickedCart && !clickedOpenButton){
-
-        cartDrawer.classList.remove("open");
-
-        document.body.classList.remove("no-scroll");
-
-    }
-
-});
-
-/*======================================================
-SUCCESS MESSAGE
-======================================================*/
-
-function showCartNotification(text){
-
-    const notice = document.createElement("div");
-
-    notice.className = "pp-notification";
-
-    notice.textContent = text;
-
-    document.body.appendChild(notice);
-
-    setTimeout(()=>{
-
-        notice.classList.add("show");
-
-    },10);
-
-    setTimeout(()=>{
-
-        notice.classList.remove("show");
-
-        setTimeout(()=>{
-
-            notice.remove();
-
-        },300);
-
-    },2200);
-
-}
-
-/*======================================================
-ADD SUCCESS MESSAGE
-======================================================*/
-
-document.querySelectorAll(".cart-btn").forEach(button=>{
-
-    button.addEventListener("click",()=>{
-
-        showCartNotification("Added to cart");
-
-    });
-
-});/*======================================================
-PLATINUMPESOS®
-SCRIPT A7
-PREMIUM INTERACTIONS
-======================================================*/
-
-/*======================================================
-PRELOAD PRODUCT IMAGES
-======================================================*/
-
-document.querySelectorAll(".product-image").forEach((image)=>{
-
-    const preload = new Image();
-
-    preload.src = image.src;
-
-});
-
-/*======================================================
-SCROLL TO TOP
-======================================================*/
-
-const scrollTopButton = document.createElement("button");
-
-scrollTopButton.className = "scroll-top";
-
-scrollTopButton.innerHTML = "↑";
-
-document.body.appendChild(scrollTopButton);
-
-scrollTopButton.addEventListener("click",()=>{
-
-    window.scrollTo({
-
-        top:0,
-
-        behavior:"smooth"
-
-    });
-
-});
-
-window.addEventListener("scroll",()=>{
-
-    if(window.scrollY>500){
-
-        scrollTopButton.classList.add("show");
-
-    }else{
-
-        scrollTopButton.classList.remove("show");
-
-    }
-
-});
-
-/*======================================================
-REVEAL SECTIONS
-======================================================*/
-
-const revealItems=document.querySelectorAll(
-
-".collection,.product-card,.newsletter,.store-information,.info-box,footer"
-
-);
-
-const observer=new IntersectionObserver(entries=>{
-
-entries.forEach(entry=>{
-
-if(entry.isIntersecting){
-
-entry.target.classList.add("show");
-
-}
-
-});
-
-},{
-
-threshold:.15
-
-});
-
-revealItems.forEach(item=>{
-
-item.classList.add("fade-in");
-
-observer.observe(item);
-
-});
-
-/*======================================================
-SMOOTH BUTTON PRESS
-======================================================*/
-
-document.querySelectorAll("button").forEach(button=>{
-
-button.addEventListener("mousedown",()=>{
-
-button.style.transform="scale(.97)";
-
-});
-
-button.addEventListener("mouseup",()=>{
-
-button.style.transform="";
-
-});
-
-button.addEventListener("mouseleave",()=>{
-
-button.style.transform="";
-
-});
-
-});
-
-/*======================================================
-HEADER SHADOW
-======================================================*/
-
-window.addEventListener("scroll",()=>{
-
-if(window.scrollY>20){
-
-header.classList.add("shadow");
-
-}else{
-
-header.classList.remove("shadow");
-
-}
-
-});
-
-/*======================================================
-LAZY IMAGE EFFECT
-======================================================*/
-
-document.querySelectorAll("img").forEach(img=>{
-
-img.loading="lazy";
-
-});
-
-/*======================================================
-PRODUCT HOVER GLOW
-======================================================*/
-
-document.querySelectorAll(".product-card").forEach(card=>{
-
-card.addEventListener("mouseenter",()=>{
-
-card.style.transition=".35s";
-
-});
-
-});
-
-/*======================================================
-WELCOME MESSAGE
-======================================================*/
-
-window.addEventListener("load",()=>{
-
-setTimeout(()=>{
-
-console.log(
-
-"PLATINUMPESOS® Store Loaded."
-
-);
-
-},500);
-
-});/*======================================================
-PLATINUMPESOS®
-SCRIPT A8
-FINAL OPTIMISATION
-VERSION 4.0
-======================================================*/
-
-/*======================================================
-SAFE INITIALISATION
-======================================================*/
+/* =====================================================
+   PLATINUMPESOS®
+   WEBSITE SCRIPT — CLEAN VERSION
+===================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    updateCartCount();
+    /* =================================================
+       ELEMENTS
+    ================================================= */
 
-    if (typeof renderCart === "function") {
+    const body = document.body;
+    const website = document.getElementById("website");
+    const videoGate = document.getElementById("videoGate");
+    const enterStore = document.getElementById("enterStore");
+    const introVideo = document.getElementById("introVideo");
+    const header = document.querySelector(".header");
 
-        renderCart();
+    const cartDrawer = document.querySelector(".cart-drawer");
+    const cartBody = document.querySelector(".cart-body");
+    const cartCount = document.getElementById("cartCount");
+    const cartTotal = document.getElementById("cartTotal");
+
+    // IMPORTANT: This matches your actual HTML.
+    const openCartBtn = document.getElementById("cartButton");
+    const closeCartBtn = document.getElementById("closeCart");
+    const checkoutButton = document.getElementById("checkoutBtn");
+
+    /* =================================================
+       INTRO / SHOP NOW
+    ================================================= */
+
+    // Keep the main store hidden until SHOP NOW is clicked.
+    if (website) {
+        website.style.setProperty("display", "none", "important");
+    }
+
+    if (videoGate) {
+        videoGate.style.setProperty("display", "flex", "important");
+    }
+
+    if (enterStore) {
+        enterStore.addEventListener("click", () => {
+
+            if (videoGate) {
+                videoGate.style.setProperty("display", "none", "important");
+            }
+
+            if (website) {
+                website.style.setProperty("display", "block", "important");
+                website.style.visibility = "visible";
+                website.style.opacity = "1";
+            }
+
+            body.classList.remove("no-scroll");
+
+            if (introVideo) {
+                introVideo.pause();
+            }
+
+            window.scrollTo({
+                top: 0,
+                behavior: "instant"
+            });
+
+        });
+    }
+
+    /* =================================================
+       HEADER SCROLL EFFECT
+    ================================================= */
+
+    function updateHeader() {
+        if (!header) return;
+
+        header.classList.toggle("scrolled", window.scrollY > 50);
+        header.classList.toggle("shadow", window.scrollY > 20);
+    }
+
+    window.addEventListener("scroll", updateHeader);
+    updateHeader();
+
+    /* =================================================
+       PRODUCT IMAGE SLIDERS
+    ================================================= */
+
+    document.querySelectorAll(".product-card").forEach(card => {
+
+        const images = card.querySelectorAll(".product-image");
+        const dots = card.querySelectorAll(".slider-dot");
+
+        if (images.length < 2 || dots.length < 2) return;
+
+        function showImage(index) {
+            images.forEach((image, i) => {
+                image.classList.toggle("active", i === index);
+            });
+
+            dots.forEach((dot, i) => {
+                dot.classList.toggle("active", i === index);
+            });
+        }
+
+        dots.forEach((dot, index) => {
+            dot.addEventListener("click", () => showImage(index));
+        });
+
+        // Desktop hover preview.
+        card.addEventListener("mouseenter", () => {
+            if (window.innerWidth > 992) showImage(1);
+        });
+
+        card.addEventListener("mouseleave", () => {
+            if (window.innerWidth > 992) showImage(0);
+        });
+
+    });
+
+    /* =================================================
+       PRODUCT SIZE SELECTION
+    ================================================= */
+
+    const selectedSizes = {};
+
+    document.querySelectorAll(".product-card").forEach(card => {
+
+        const productButton = card.querySelector(".cart-btn");
+        const sizeButtons = card.querySelectorAll(".size-btn");
+
+        if (!productButton || sizeButtons.length === 0) return;
+
+        const productName = productButton.dataset.name;
+        const defaultSize = card.querySelector(".active-size");
+
+        if (defaultSize) {
+            selectedSizes[productName] = defaultSize.textContent.trim();
+        }
+
+        sizeButtons.forEach(button => {
+
+            button.type = "button";
+
+            button.addEventListener("click", () => {
+
+                sizeButtons.forEach(size => {
+                    size.classList.remove("active-size");
+                });
+
+                button.classList.add("active-size");
+
+                selectedSizes[productName] =
+                    button.textContent.trim();
+
+            });
+
+        });
+
+    });
+
+    function getSelectedSize(productName) {
+        return selectedSizes[productName] || "M";
+    }
+
+    /* =================================================
+       CART DATA
+    ================================================= */
+
+    let cart = [];
+
+    try {
+        const savedCart = localStorage.getItem("pp_cart");
+
+        if (savedCart) {
+            const parsedCart = JSON.parse(savedCart);
+
+            if (Array.isArray(parsedCart)) {
+                cart = parsedCart.filter(item =>
+                    item &&
+                    typeof item.name === "string" &&
+                    Number.isFinite(Number(item.price)) &&
+                    Number.isFinite(Number(item.quantity)) &&
+                    typeof item.size === "string"
+                );
+            }
+        }
+    } catch (error) {
+        console.warn("Could not load saved cart:", error);
+        cart = [];
+    }
+
+    function saveCart() {
+        try {
+            localStorage.setItem("pp_cart", JSON.stringify(cart));
+        } catch (error) {
+            console.warn("Could not save cart:", error);
+        }
+    }
+
+    /* =================================================
+       CART COUNT AND TOTAL
+    ================================================= */
+
+    function updateCartSummary() {
+
+        const quantity = cart.reduce(
+            (sum, item) => sum + Number(item.quantity),
+            0
+        );
+
+        const total = cart.reduce(
+            (sum, item) =>
+                sum + Number(item.price) * Number(item.quantity),
+            0
+        );
+
+        if (cartCount) {
+            cartCount.textContent = quantity;
+        }
+
+        if (cartTotal) {
+            cartTotal.textContent = `P${total}`;
+        }
 
     }
 
-});
+    /* =================================================
+       CART OPEN / CLOSE
+    ================================================= */
 
-/*======================================================
-CLOSE CART AFTER CHECKOUT
-======================================================*/
+    function openCart() {
+        if (!cartDrawer) return;
 
-if (checkoutButton) {
+        cartDrawer.classList.add("open");
+        body.classList.add("no-scroll");
+    }
 
-    checkoutButton.addEventListener("click", () => {
+    function closeCart() {
+        if (!cartDrawer) return;
 
-        setTimeout(() => {
+        cartDrawer.classList.remove("open");
+        body.classList.remove("no-scroll");
+    }
 
-            if (cartDrawer) {
+    if (openCartBtn) {
+        openCartBtn.addEventListener("click", openCart);
+    }
 
-                cartDrawer.classList.remove("open");
+    if (closeCartBtn) {
+        closeCartBtn.addEventListener("click", closeCart);
+    }
 
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeCart();
+        }
+    });
+
+    document.addEventListener("click", event => {
+
+        if (!cartDrawer || !cartDrawer.classList.contains("open")) {
+            return;
+        }
+
+        const clickedInsideCart = cartDrawer.contains(event.target);
+        const clickedCartButton =
+            openCartBtn && openCartBtn.contains(event.target);
+
+        if (!clickedInsideCart && !clickedCartButton) {
+            closeCart();
+        }
+
+    });
+
+    /* =================================================
+       CART RENDERING
+    ================================================= */
+
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
+
+    function renderCart() {
+
+        if (!cartBody) return;
+
+        if (cart.length === 0) {
+
+            cartBody.innerHTML = `
+                <div class="empty-cart">
+                    <p>Your cart is empty.</p>
+                </div>
+            `;
+
+            updateCartSummary();
+            saveCart();
+            return;
+        }
+
+        cartBody.innerHTML = cart.map((item, index) => `
+
+            <div class="cart-item">
+
+                <div class="cart-item-info">
+
+                    <h4>${escapeHTML(item.name)}</h4>
+
+                    <div class="cart-item-price">
+                        Size: ${escapeHTML(item.size)}
+                    </div>
+
+                    <div class="cart-item-price">
+                        P${Number(item.price)}
+                    </div>
+
+                </div>
+
+                <div class="quantity-controls">
+
+                    <button
+                        type="button"
+                        class="quantity-btn minus-btn"
+                        data-index="${index}">
+                        −
+                    </button>
+
+                    <span class="quantity-value">
+                        ${Number(item.quantity)}
+                    </span>
+
+                    <button
+                        type="button"
+                        class="quantity-btn plus-btn"
+                        data-index="${index}">
+                        +
+                    </button>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="remove-item"
+                    data-index="${index}">
+                    REMOVE
+                </button>
+
+            </div>
+
+        `).join("");
+
+        updateCartSummary();
+        saveCart();
+
+    }
+
+    /* =================================================
+       CART QUANTITY AND REMOVE BUTTONS
+    ================================================= */
+
+    if (cartBody) {
+
+        cartBody.addEventListener("click", event => {
+
+            const button = event.target.closest("button");
+            if (!button) return;
+
+            const index = Number(button.dataset.index);
+
+            if (!Number.isInteger(index) || !cart[index]) return;
+
+            if (button.classList.contains("plus-btn")) {
+                cart[index].quantity++;
             }
 
-            document.body.classList.remove("no-scroll");
+            else if (button.classList.contains("minus-btn")) {
+                cart[index].quantity--;
 
-        }, 500);
+                if (cart[index].quantity <= 0) {
+                    cart.splice(index, 1);
+                }
+            }
+
+            else if (button.classList.contains("remove-item")) {
+                cart.splice(index, 1);
+            }
+
+            else {
+                return;
+            }
+
+            renderCart();
+
+        });
+
+    }
+
+    /* =================================================
+       ADD PRODUCTS TO CART
+    ================================================= */
+
+    document.querySelectorAll(".cart-btn").forEach(button => {
+
+        button.type = "button";
+
+        button.addEventListener("click", () => {
+
+            const name = button.dataset.name;
+            const price = Number(button.dataset.price);
+
+            if (!name || !Number.isFinite(price) || price <= 0) {
+                console.error("Product information is missing:", button);
+                return;
+            }
+
+            const size = getSelectedSize(name);
+
+            const existingItem = cart.find(item =>
+                item.name === name && item.size === size
+            );
+
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({
+                    name: name,
+                    price: price,
+                    size: size,
+                    quantity: 1
+                });
+            }
+
+            renderCart();
+            openCart();
+            showNotification("Added to cart");
+
+        });
 
     });
 
-}
+    /* =================================================
+       WHATSAPP CHECKOUT
+    ================================================= */
 
-/*======================================================
-PREVENT DOUBLE CLICKS
-======================================================*/
+    function buildWhatsAppMessage() {
 
-document.querySelectorAll(".cart-btn").forEach((button) => {
+        let total = 0;
 
-    button.addEventListener("click", () => {
+        let message =
+            "PLATINUMPESOS ORDER\n\n";
 
-        button.disabled = true;
+        cart.forEach((item, index) => {
+
+            const subtotal =
+                Number(item.price) * Number(item.quantity);
+
+            total += subtotal;
+
+            message +=
+                `${index + 1}. ${item.name}\n` +
+                `Size: ${item.size}\n` +
+                `Quantity: ${item.quantity}\n` +
+                `Price: P${item.price}\n` +
+                `Subtotal: P${subtotal}\n\n`;
+
+        });
+
+        message +=
+            `TOTAL: P${total}\n\n` +
+            "Thank you for shopping with PLATINUMPESOS®.";
+
+        return message;
+
+    }
+
+    if (checkoutButton) {
+
+        checkoutButton.addEventListener("click", () => {
+
+            if (cart.length === 0) {
+                alert("Your cart is empty.");
+                return;
+            }
+
+            // Replace this with your WhatsApp number.
+            // Botswana country code: 267.
+            // Use digits only — no +, spaces or dashes.
+            const phone = "26774303330";
+
+            if (!/^\d{8,15}$/.test(phone)) {
+                alert("Please add your correct WhatsApp number in script.js.");
+                return;
+            }
+
+            const message = encodeURIComponent(
+                buildWhatsAppMessage()
+            );
+
+            const whatsappURL =
+                `https://wa.me/${phone}?text=${message}`;
+
+            window.open(whatsappURL, "_blank", "noopener");
+
+        });
+
+    }
+
+    /* =================================================
+       NOTIFICATIONS
+    ================================================= */
+
+    function showNotification(message) {
+
+        const oldNotice = document.querySelector(".pp-notification");
+
+        if (oldNotice) oldNotice.remove();
+
+        const notice = document.createElement("div");
+
+        notice.className = "pp-notification";
+        notice.textContent = message;
+
+        document.body.appendChild(notice);
+
+        requestAnimationFrame(() => {
+            notice.classList.add("show");
+        });
 
         setTimeout(() => {
+            notice.classList.remove("show");
 
-            button.disabled = false;
+            setTimeout(() => notice.remove(), 300);
+        }, 2200);
 
-        }, 500);
+    }
+
+    /* =================================================
+       SCROLL TO TOP
+    ================================================= */
+
+    const scrollTopButton = document.createElement("button");
+
+    scrollTopButton.type = "button";
+    scrollTopButton.className = "scroll-top";
+    scrollTopButton.setAttribute("aria-label", "Scroll to top");
+    scrollTopButton.textContent = "↑";
+
+    document.body.appendChild(scrollTopButton);
+
+    scrollTopButton.addEventListener("click", () => {
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
 
     });
 
-});
+    window.addEventListener("scroll", () => {
 
-/*======================================================
-NOTIFICATION STYLES
-======================================================*/
+        scrollTopButton.classList.toggle(
+            "show",
+            window.scrollY > 500
+        );
 
-const notificationStyle = document.createElement("style");
+    });
 
-notificationStyle.innerHTML = `
+    /* =================================================
+       SMOOTH INTERNAL LINKS
+    ================================================= */
 
-.pp-notification{
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
 
-position:fixed;
+        link.addEventListener("click", event => {
 
-bottom:35px;
+            const targetId = link.getAttribute("href");
 
-right:35px;
+            if (!targetId || targetId === "#") return;
 
-background:#ffffff;
+            const target = document.querySelector(targetId);
 
-color:#000000;
+            if (!target) return;
 
-padding:16px 26px;
+            event.preventDefault();
 
-border-radius:50px;
+            target.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
 
-font-weight:700;
+        });
 
-letter-spacing:1px;
+    });
 
-box-shadow:0 20px 60px rgba(0,0,0,.35);
+    /* =================================================
+       SCROLL REVEAL
+    ================================================= */
 
-opacity:0;
+    const revealElements = document.querySelectorAll(
+        ".product-card, .collection, .collection-header, " +
+        ".info-box, .newsletter, .footer-grid, " +
+        ".store-information"
+    );
 
-transform:translateY(25px);
+    if ("IntersectionObserver" in window) {
 
-transition:.35s;
+        const revealObserver = new IntersectionObserver(
+            entries => {
 
-z-index:99999;
+                entries.forEach(entry => {
 
-}
+                    if (entry.isIntersecting) {
 
-.pp-notification.show{
+                        entry.target.classList.add("show");
+                        revealObserver.unobserve(entry.target);
 
-opacity:1;
+                    }
 
-transform:translateY(0);
+                });
 
-}
+            },
+            { threshold: 0.15 }
+        );
 
-.scroll-top{
+        revealElements.forEach(element => {
+            element.classList.add("fade-in");
+            revealObserver.observe(element);
+        });
 
-position:fixed;
+    } else {
 
-right:30px;
+        revealElements.forEach(element => {
+            element.classList.add("show");
+        });
 
-bottom:30px;
+    }
 
-width:52px;
+    /* =================================================
+       PRELOAD PRODUCT IMAGES
+    ================================================= */
 
-height:52px;
+    document.querySelectorAll(".product-image").forEach(image => {
 
-border:none;
+        const preload = new Image();
+        preload.src = image.src;
 
-border-radius:50%;
+    });
 
-background:#ffffff;
+    /* =================================================
+       INITIAL CART DISPLAY
+    ================================================= */
 
-color:#000000;
+    renderCart();
 
-font-size:20px;
-
-font-weight:bold;
-
-cursor:pointer;
-
-opacity:0;
-
-pointer-events:none;
-
-transition:.35s;
-
-z-index:9999;
-
-}
-
-.scroll-top.show{
-
-opacity:1;
-
-pointer-events:auto;
-
-}
-
-`;
-
-document.head.appendChild(notificationStyle);
-
-/*======================================================
-AUTO CLOSE MOBILE MENU (IF ADDED LATER)
-======================================================*/
-
-document.querySelectorAll(".navigation a").forEach((link)=>{
-
-link.addEventListener("click",()=>{
-
-document.body.classList.remove("menu-open");
+    console.log("PLATINUMPESOS® website ready.");
 
 });
-
-});
-
-/*======================================================
-IMAGE ERROR HANDLER
-======================================================*/
-
-document.querySelectorAll("img").forEach((image)=>{
-
-image.addEventListener("error",()=>{
-
-image.style.opacity=".35";
-
-console.warn(
-
-"Image failed to load:",
-
-image.src
-
-);
-
-});
-
-});
-
-/*======================================================
-STORE READY
-======================================================*/
-
-console.log(
-
-"%cPLATINUMPESOS® WEBSITE READY",
-
-"background:#000;color:#fff;padding:8px 14px;font-size:14px;font-weight:bold;border-radius:4px;"
-
-);
-
-console.log(
-
-"Version 4.0 Loaded Successfully"
-
-);
-
-/*======================================================
-END
-======================================================*/
