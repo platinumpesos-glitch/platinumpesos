@@ -3105,3 +3105,33 @@ body.no-scroll {
 /*======================================================
 END — PLATINUMPESOS® V4
 ======================================================*/
+/*======================================================
+PLATINUMPESOS®
+CM + WTF IMAGE PRESENTATION
+======================================================*/
+
+/* Smaller, cleaner product image presentation */
+
+.product-card[data-product="cm-tee"] .product-image,
+.product-card[data-product="wtf-tee"] .product-image {
+    object-fit: contain;
+    padding: 22px;
+    transform: scale(1);
+    background: #111;
+}
+
+/* Prevent excessive zoom on hover */
+
+.product-card[data-product="cm-tee"]:hover .product-image,
+.product-card[data-product="wtf-tee"]:hover .product-image {
+    transform: scale(1.02);
+}
+
+/* Mobile image spacing */
+
+@media (max-width: 600px) {
+    .product-card[data-product="cm-tee"] .product-image,
+    .product-card[data-product="wtf-tee"] .product-image {
+        padding: 16px;
+    }
+}
